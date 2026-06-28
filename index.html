@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>London's Goose Garden Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff6ec;
+      --card: #fffdf9;
+      --ink: #221f1a;
+      --muted: #6d6559;
+      --gold1: #f3d880;
+      --gold2: #ca9e34;
+      --gold3: #916919;
+      --pink1: #ffe1ec;
+      --pink2: #ffc2d7;
+      --green1: #e4f7d9;
+      --green2: #93cf7d;
+      --blue1: #e3f5ff;
+      --blue2: #b3dcf6;
+      --shadow: 0 16px 36px rgba(75, 54, 17, 0.12);
+      --radius: 28px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Nunito', system-ui, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #fff4e8 0%, #fffaf2 100%);
+    }
+    .app { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; }
+    .card {
+      background: linear-gradient(var(--card), var(--card)) padding-box,
+                  linear-gradient(135deg, var(--gold3), var(--gold2), var(--gold1), var(--gold3)) border-box;
+      border: 2px solid transparent;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    h1,h2,h3 { font-family: 'Baloo 2', cursive; margin: 0; line-height: 1; }
+    h1 { font-size: clamp(2.4rem, 4vw, 4.8rem); margin: 12px 0 12px; }
+    h2 { font-size: clamp(1.6rem, 2vw, 2.35rem); margin-bottom: 8px; }
+    h3 { font-size: 1.28rem; }
+    p { color: var(--muted); font-size: 1.04rem; line-height: 1.58; }
+    .hero { display:grid; grid-template-columns: 1.08fr .92fr; gap:18px; padding:22px; margin-bottom:18px; }
+    .badge {
+      display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px;
+      background:linear-gradient(180deg,#fff4c7,#f0cf6d); color:#76550b; font-size:.84rem; font-weight:900; text-transform:uppercase; letter-spacing:.04em;
+    }
+    .btn-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+    .btn {
+      border:none; border-radius:999px; padding:14px 18px; cursor:pointer; font:inherit; font-weight:900;
+      box-shadow: 0 12px 22px rgba(141,106,31,.16); transition: transform .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn.gold { background:linear-gradient(180deg,#ffe08a,#d8a82f); color:#3d2d07; }
+    .btn.green { background:linear-gradient(180deg,#bce8aa,#79be64); color:#163113; }
+    .btn.pink { background:linear-gradient(180deg,#ffe1ec,#ffb7ce); color:#733249; }
+    .scene {
+      min-height: 350px; position:relative; overflow:hidden; border-radius:30px;
+      background: linear-gradient(180deg, #dff3ff 0%, #eefaff 37%, #e6f5d8 37%, #a4d886 100%);
+      border:2px solid rgba(123,171,103,.22);
+    }
+    .sun { position:absolute; top:20px; right:30px; width:88px; height:88px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff5ca,#ffd863 72%); box-shadow:0 0 42px rgba(255,216,99,.52); }
+    .pond { position:absolute; left:34px; bottom:34px; width:220px; height:96px; border-radius:50%; background:radial-gradient(circle at 45% 35%, #e8fbff, #97d1eb 70%); transform:rotate(-8deg); }
+    .flower { position:absolute; width:16px; height:16px; background:#ffb7ce; border-radius:50%; box-shadow: 18px 0 0 #ffe08a, -18px 0 0 #ffb7ce, 0 18px 0 #ffe08a, 0 -18px 0 #ffb7ce; }
+    .f1 { left:280px; bottom:70px; } .f2 { left:332px; bottom:92px; } .f3 { right:72px; bottom:98px; }
+    .char { position:absolute; width:138px; text-align:center; transition: transform .25s ease; }
+    .char.active { transform: translateY(-4px) scale(1.02); }
+    .char .tag { display:inline-flex; margin-top:8px; padding:7px 12px; border-radius:999px; background:rgba(255,255,255,.8); border:2px solid rgba(210,169,60,.28); font-weight:900; color:#5a4719; }
+    .c1 { left:24px; bottom:76px; } .c2 { left:158px; bottom:118px; } .c3 { right:34px; bottom:56px; }
+    .goose-svg { width:120px; height:120px; margin:0 auto; display:block; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px; }
+    .stat { padding:14px; border-radius:22px; background:linear-gradient(180deg,#fffef9,#f8f1e1); border:2px solid rgba(210,169,60,.28); text-align:center; }
+    .stat strong { display:block; font-family:'Baloo 2', cursive; font-size:2rem; line-height:1; }
+    .layout { display:grid; grid-template-columns: .97fr 1.03fr; gap:18px; }
+    .panel { padding:20px; }
+    .role-grid { display:grid; gap:12px; margin-top:14px; }
+    .role-card { padding:14px; border-radius:22px; border:2px solid rgba(210,169,60,.22); background:linear-gradient(180deg,#fffef9,#f5efe2); }
+    .role-card.kind { background:linear-gradient(180deg,#fff7fb,#ffeaf2); }
+    .role-card.sweet { background:linear-gradient(180deg,#f8fcff,#eef7ff); }
+    .role-card.courage { background:linear-gradient(180deg,#fbfff8,#eef9e7); }
+    .mission-list { display:grid; gap:12px; margin-top:14px; }
+    .mission { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:14px; border-radius:22px; background:linear-gradient(180deg,#fffef9,#f4efe3); border:2px solid rgba(210,169,60,.22); }
+    .mission small { display:inline-block; padding:4px 9px; border-radius:999px; font-weight:900; margin-bottom:6px; }
+    .tag-kind { background:#ffe2ec; color:#8b3b59; } .tag-sweet { background:#e6f4ff; color:#386983; } .tag-courage { background:#e6f6de; color:#3c6b31; }
+    .do-btn { border:none; border-radius:999px; padding:12px 14px; font:inherit; font-weight:900; cursor:pointer; background:linear-gradient(180deg,#ffe08a,#d7a72f); color:#402f07; }
+    .challenge { margin-top:14px; padding:16px; border-radius:24px; background:linear-gradient(180deg,#fffef9,#f7efdf); border:2px solid rgba(210,169,60,.26); }
+    .choices { display:grid; gap:10px; margin-top:12px; }
+    .choice { width:100%; text-align:left; padding:14px 16px; border-radius:18px; border:2px solid rgba(210,169,60,.22); background:#fff; font:inherit; font-weight:800; cursor:pointer; }
+    .choice.good { background:#effdeb; border-color:rgba(110,177,99,.7); }
+    .choice.bad { background:#fff1f5; border-color:rgba(230,120,150,.72); }
+    .message { margin-top:14px; min-height:94px; padding:16px; border-radius:22px; background:linear-gradient(180deg,#fffef9,#f7efdf); border:2px dashed rgba(210,169,60,.36); color:#5f584c; font-weight:800; }
+    .progress { margin-top:14px; }
+    .line { height:18px; border-radius:999px; overflow:hidden; background:#ebe2cf; margin-top:10px; }
+    .fill { width:10%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#79be64,#ffd96d,#ffb7ce); transition:width .3s ease; }
+    .footer { text-align:center; color:#7c7468; margin-top:18px; font-size:.94rem; }
+    @media (max-width: 940px) { .hero, .layout { grid-template-columns:1fr; } .stats { grid-template-columns:1fr 1fr; } }
+    @media (max-width: 620px) { .stats { grid-template-columns:1fr; } .mission { grid-template-columns:1fr; } .c1 { left:10px; } .c2 { left:110px; } .c3 { right:16px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero card">
+      <div>
+        <div class="badge">A special game for London</div>
+        <h1>London, Winter & Kennedy’s Garden Quest</h1>
+        <p>Welcome to your garden adventure, London. In this game, you help London, Winter, and Kennedy choose kind, sweet, and brave actions to make the garden sparkle. Pick the best choices, earn shining hearts, and see how much joy your goose team can grow together.</p>
+        <div class="btn-row">
+          <button class="btn gold" id="soundBtn">Sound: On</button>
+          <button class="btn green" id="calmBtn">Take a calm breath</button>
+          <button class="btn pink" id="resetBtn">Restart quest</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong id="kindNum">0</strong>Kindness gems</div>
+          <div class="stat"><strong id="sweetNum">0</strong>Sweet hearts</div>
+          <div class="stat"><strong id="courageNum">0</strong>Courage stars</div>
+          <div class="stat"><strong id="focusNum">2</strong>Focus feathers</div>
+        </div>
+      </div>
+      <div class="scene">
+        <div class="sun"></div>
+        <div class="pond"></div>
+        <div class="flower f1"></div><div class="flower f2"></div><div class="flower f3"></div>
+        <div class="char c1 active" id="charLondon">
+          <svg class="goose-svg" viewBox="0 0 180 180" aria-hidden="true">
+            <ellipse cx="90" cy="112" rx="46" ry="33" fill="#fffef9" stroke="#1b1b18" stroke-width="4"/>
+            <ellipse cx="128" cy="73" rx="18" ry="26" fill="#fffef9" stroke="#1b1b18" stroke-width="4"/>
+            <path d="M112 101 C120 73, 110 41, 129 30 C145 22, 157 34, 151 49 C144 64, 139 79, 145 99" fill="none" stroke="#1b1b18" stroke-width="6" stroke-linecap="round"/>
+            <path d="M142 74 L171 84 L143 91 Z" fill="#f6a33d" stroke="#1b1b18" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="132" cy="69" r="4" fill="#1b1b18"/>
+            <path d="M48 105 C33 93, 30 73, 45 62" fill="none" stroke="#1b1b18" stroke-width="5" stroke-linecap="round"/>
+            <path d="M48 117 C28 113, 17 97, 18 77" fill="none" stroke="#1b1b18" stroke-width="5" stroke-linecap="round"/>
+            <path d="M84 145 L73 167 M104 145 L110 167" stroke="#d47d1f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M67 168 L77 168 M101 168 L113 168" stroke="#d47d1f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M72 112 C84 126, 102 126, 116 113" fill="none" stroke="#1b1b18" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div class="tag">London • Kind</div>
+        </div>
+        <div class="char c2" id="charWinter">
+          <svg class="goose-svg" viewBox="0 0 180 180" aria-hidden="true">
+            <ellipse cx="90" cy="112" rx="46" ry="33" fill="#fffef9" stroke="#1b1b18" stroke-width="4"/>
+            <ellipse cx="128" cy="73" rx="18" ry="26" fill="#fffef9" stroke="#1b1b18" stroke-width="4"/>
+            <path d="M112 101 C120 73, 110 41, 129 30 C145 22, 157 34, 151 49 C144 64, 139 79, 145 99" fill="none" stroke="#1b1b18" stroke-width="6" stroke-linecap="round"/>
+            <path d="M142 74 L171 84 L143 91 Z" fill="#f6a33d" stroke="#1b1b18" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="132" cy="69" r="4" fill="#1b1b18"/>
+            <path d="M48 105 C33 93, 30 73, 45 62" fill="none" stroke="#1b1b18" stroke-width="5" stroke-linecap="round"/>
+            <path d="M48 117 C28 113, 17 97, 18 77" fill="none" stroke="#1b1b18" stroke-width="5" stroke-linecap="round"/>
+            <path d="M84 145 L73 167 M104 145 L110 167" stroke="#d47d1f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M67 168 L77 168 M101 168 L113 168" stroke="#d47d1f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M72 112 C84 126, 102 126, 116 113" fill="none" stroke="#1b1b18" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div class="tag">Winter • Sweet</div>
+        </div>
+        <div class="char c3" id="charKennedy">
+          <svg class="goose-svg" viewBox="0 0 180 180" aria-hidden="true">
+            <ellipse cx="90" cy="112" rx="46" ry="33" fill="#fffef9" stroke="#1b1b18" stroke-width="4"/>
+            <ellipse cx="128" cy="73" rx="18" ry="26" fill="#fffef9" stroke="#1b1b18" stroke-width="4"/>
+            <path d="M112 101 C120 73, 110 41, 129 30 C145 22, 157 34, 151 49 C144 64, 139 79, 145 99" fill="none" stroke="#1b1b18" stroke-width="6" stroke-linecap="round"/>
+            <path d="M142 74 L171 84 L143 91 Z" fill="#f6a33d" stroke="#1b1b18" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="132" cy="69" r="4" fill="#1b1b18"/>
+            <path d="M48 105 C33 93, 30 73, 45 62" fill="none" stroke="#1b1b18" stroke-width="5" stroke-linecap="round"/>
+            <path d="M48 117 C28 113, 17 97, 18 77" fill="none" stroke="#1b1b18" stroke-width="5" stroke-linecap="round"/>
+            <path d="M84 145 L73 167 M104 145 L110 167" stroke="#d47d1f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M67 168 L77 168 M101 168 L113 168" stroke="#d47d1f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M72 112 C84 126, 102 126, 116 113" fill="none" stroke="#1b1b18" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div class="tag">Kennedy • Courageous</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="card panel">
+        <h2>Meet the goose team</h2>
+        <p>Each goose now has her own role, so the game feels more like a story and less like a generic quiz. Personal roles can make kid-focused learning games feel more engaging and memorable. [cite:237][web:259]</p>
+        <div class="role-grid">
+          <div class="role-card kind">
+            <h3>London the Kind Goose</h3>
+            <p>London notices feelings, includes others, and chooses caring words.</p>
+          </div>
+          <div class="role-card sweet">
+            <h3>Winter the Sweet Goose</h3>
+            <p>Winter brings gentle energy, soft responses, and peaceful problem-solving.</p>
+          </div>
+          <div class="role-card courage">
+            <h3>Kennedy the Courageous Goose</h3>
+            <p>Kennedy takes brave steps, speaks up kindly, and keeps going when things feel hard.</p>
+          </div>
+        </div>
+        <div class="mission-list" id="missionList"></div>
+        <div class="progress">
+          <strong>Garden team progress</strong>
+          <div class="line"><div class="fill" id="progressFill"></div></div>
+          <p id="progressText">The goose team is getting ready for their first adventure.</p>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h2 id="challengeTitle">London’s kindness challenge</h2>
+        <p id="challengeIntro">Choose the response that best matches the goose leading this part of the quest.</p>
+        <div class="challenge">
+          <h3 id="scenarioTitle">A new gosling feels left out.</h3>
+          <p id="scenarioPrompt">What would London do?</p>
+          <div class="choices" id="choices"></div>
+        </div>
+        <div class="message" id="messageBox">Help each goose use her special strength to make the garden brighter.</div>
+      </div>
+    </section>
+
+    <p class="footer">A pretty, fun, girly custom version built around London, Winter, and Kennedy’s personalities. [cite:237][cite:256]</p>
+  </main>
+
+  <script>
+    const adventures = [
+      {
+        leader: 'London',
+        title: 'London’s kindness challenge',
+        intro: 'London leads by noticing others and including them.',
+        active: 'charLondon',
+        scenarioTitle: 'A new gosling feels left out.',
+        prompt: 'What would London do?',
+        good: 'Invite the gosling to play and say, “You can be with us.”',
+        bad: 'Pretend not to notice and keep the game closed off.',
+        reward: { kind: 2, focus: 1 },
+        goodMsg: 'London used kindness to help someone feel seen and welcome.',
+        badMsg: 'Let’s try again. Kind geese notice feelings and make space for others.',
+        missions: [
+          { tag: 'Kind', cls: 'tag-kind', title: 'Kind wing welcome', text: 'Smile and greet a shy goose.', reward: { kind: 1 }, msg: 'London’s kindness made the garden feel safe and warm.' },
+          { tag: 'Kind', cls: 'tag-kind', title: 'Share the flower basket', text: 'Offer a turn without being asked.', reward: { kind: 1, focus: 1 }, msg: 'Sharing shows caring and self-control.' }
+        ]
+      },
+      {
+        leader: 'Winter',
+        title: 'Winter’s sweet response',
+        intro: 'Winter leads with gentle words and calm choices.',
+        active: 'charWinter',
+        scenarioTitle: 'Two geese are getting frustrated.',
+        prompt: 'What would Winter do?',
+        good: 'Use a soft voice and say, “Let’s slow down and work it out kindly.”',
+        bad: 'Yell louder so everyone stops talking.',
+        reward: { sweet: 2, focus: 1 },
+        goodMsg: 'Winter’s sweet response helped the group calm down.',
+        badMsg: 'Let’s try again. Sweet words can calm a hard moment.',
+        missions: [
+          { tag: 'Sweet', cls: 'tag-sweet', title: 'Gentle voice practice', text: 'Answer softly even when upset.', reward: { sweet: 1 }, msg: 'Winter showed that a gentle tone can change the whole moment.' },
+          { tag: 'Sweet', cls: 'tag-sweet', title: 'Peaceful pause', text: 'Take a pause before speaking.', reward: { sweet: 1, focus: 1 }, msg: 'Pausing helped Winter respond with sweetness and care.' }
+        ]
+      },
+      {
+        leader: 'Kennedy',
+        title: 'Kennedy’s courageous step',
+        intro: 'Kennedy leads when it is time to be brave and do the right thing.',
+        active: 'charKennedy',
+        scenarioTitle: 'A friend is nervous about trying something new.',
+        prompt: 'What would Kennedy do?',
+        good: 'Say, “I’ll try with you. We can be brave together.”',
+        bad: 'Step back and say, “I’m too scared, so I won’t help.”',
+        reward: { courage: 2, focus: 1 },
+        goodMsg: 'Kennedy used courage to help someone feel brave too.',
+        badMsg: 'Let’s try again. Courage can be quiet, kind, and steady.',
+        missions: [
+          { tag: 'Courage', cls: 'tag-courage', title: 'Brave first try', text: 'Try one small step even if it feels hard.', reward: { courage: 1 }, msg: 'Kennedy showed courage by starting, even before she felt fully ready.' },
+          { tag: 'Courage', cls: 'tag-courage', title: 'Kind brave voice', text: 'Speak up kindly when someone needs help.', reward: { courage: 1, kind: 1 }, msg: 'Bravery and kindness work beautifully together.' }
+        ]
+      }
+    ];
+
+    let idx = 0, soundOn = true, kind = 0, sweet = 0, courage = 0, focus = 2;
+    const missionList = document.getElementById('missionList');
+    const choices = document.getElementById('choices');
+    const messageBox = document.getElementById('messageBox');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const kindNum = document.getElementById('kindNum');
+    const sweetNum = document.getElementById('sweetNum');
+    const courageNum = document.getElementById('courageNum');
+    const focusNum = document.getElementById('focusNum');
+    const challengeTitle = document.getElementById('challengeTitle');
+    const challengeIntro = document.getElementById('challengeIntro');
+    const scenarioTitle = document.getElementById('scenarioTitle');
+    const scenarioPrompt = document.getElementById('scenarioPrompt');
+    const chars = {
+      charLondon: document.getElementById('charLondon'),
+      charWinter: document.getElementById('charWinter'),
+      charKennedy: document.getElementById('charKennedy')
+    };
+
+    function beep(freq, duration, type='sine', volume=0.03) {
+      if (!soundOn) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = beep.ctx || (beep.ctx = new AudioContext());
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = volume;
+      o.connect(g); g.connect(ctx.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      o.stop(ctx.currentTime + duration);
+    }
+    const goodSound = () => { beep(660,0.16,'triangle',0.04); setTimeout(()=>beep(860,0.2,'triangle',0.035),90); };
+    const softSound = () => beep(420,0.2,'sine',0.03);
+    const oopsSound = () => beep(230,0.18,'square',0.025);
+
+    function activateChar(id) {
+      Object.values(chars).forEach(el => el.classList.remove('active'));
+      chars[id].classList.add('active');
+    }
+
+    function updateStats() {
+      kindNum.textContent = kind;
+      sweetNum.textContent = sweet;
+      courageNum.textContent = courage;
+      focusNum.textContent = focus;
+      const total = kind + sweet + courage + focus;
+      const pct = Math.min(100, 10 + total * 8);
+      progressFill.style.width = pct + '%';
+      if (pct < 38) progressText.textContent = 'The goose team is getting ready for their first adventure.';
+      else if (pct < 72) progressText.textContent = 'The team is growing stronger with every kind, sweet, and brave choice.';
+      else progressText.textContent = 'The whole garden is shining because London, Winter, and Kennedy are leading beautifully.';
+    }
+
+    function renderAdventure() {
+      const a = adventures[idx];
+      activateChar(a.active);
+      challengeTitle.textContent = a.title;
+      challengeIntro.textContent = a.intro;
+      scenarioTitle.textContent = a.scenarioTitle;
+      scenarioPrompt.textContent = a.prompt;
+      missionList.innerHTML = '';
+      a.missions.forEach((m, i) => {
+        const div = document.createElement('div');
+        div.className = 'mission';
+        div.innerHTML = `
+          <div>
+            <small class="${m.cls}">${m.tag}</small>
+            <h3>${m.title}</h3>
+            <p>${m.text}</p>
+          </div>
+          <button class="do-btn" data-i="${i}">Do it</button>
+        `;
+        missionList.appendChild(div);
+      });
+      missionList.querySelectorAll('.do-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = a.missions[Number(btn.dataset.i)];
+          kind += m.reward.kind || 0;
+          sweet += m.reward.sweet || 0;
+          courage += m.reward.courage || 0;
+          focus += m.reward.focus || 0;
+          messageBox.textContent = m.msg;
+          goodSound();
+          updateStats();
+        });
+      });
+      choices.innerHTML = '';
+      const good = document.createElement('button');
+      good.className = 'choice';
+      good.textContent = a.good;
+      const bad = document.createElement('button');
+      bad.className = 'choice';
+      bad.textContent = a.bad;
+      good.addEventListener('click', () => {
+        good.classList.add('good');
+        bad.classList.remove('bad');
+        kind += a.reward.kind || 0;
+        sweet += a.reward.sweet || 0;
+        courage += a.reward.courage || 0;
+        focus += a.reward.focus || 0;
+        messageBox.textContent = a.goodMsg;
+        goodSound();
+        updateStats();
+        setTimeout(() => { idx = (idx + 1) % adventures.length; renderAdventure(); }, 900);
+      });
+      bad.addEventListener('click', () => {
+        bad.classList.add('bad');
+        good.classList.remove('good');
+        focus = Math.max(0, focus - 1);
+        messageBox.textContent = a.badMsg;
+        oopsSound();
+        updateStats();
+      });
+      choices.append(good, bad);
+    }
+
+    document.getElementById('calmBtn').addEventListener('click', () => {
+      focus += 1;
+      messageBox.textContent = 'A calm breath helps every goose make better choices.';
+      softSound();
+      updateStats();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      idx = 0; kind = 0; sweet = 0; courage = 0; focus = 2;
+      messageBox.textContent = 'Fresh start! Help London, Winter, and Kennedy use their gifts to brighten the garden.';
+      softSound();
+      renderAdventure();
+      updateStats();
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = `Sound: ${soundOn ? 'On' : 'Off'}`;
+      if (soundOn) softSound();
+    });
+
+    renderAdventure();
+    updateStats();
+  </script>
+</body>
+</html>
